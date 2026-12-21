@@ -58,8 +58,8 @@ export default function Projects() {
   const { language, t } = useLanguage();
 
   return (
-    <section id="projects" className="py-12 scroll-mt-24">
-      <div className="mb-8">
+    <section id="projects" className="py-4 scroll-mt-24">
+      <div className="mb-4">
         <h2 className="text-2xl font-bold text-white flex items-center gap-3">
           <FolderGit2 className="w-6 h-6 text-teal-400" />
           {t('projects.title')}
@@ -67,7 +67,7 @@ export default function Projects() {
         <p className="text-gray-400 text-sm mt-2">{t('projects.subtitle')}</p>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {PROJECTS.map((project, idx) => {
           const href = project.app_store ?? project.website ?? project.link;
           const note = language === 'en' ? project.note_en : project.note_id;
@@ -75,11 +75,11 @@ export default function Projects() {
           return (
             <article key={idx} className="group flex flex-col bg-[#0a0c10] border border-gray-800/60 rounded-xl overflow-hidden hover:border-gray-700 transition-colors">
               {/* Project Image */}
-              <CardLink href={href} className="block relative h-48 bg-[#161b22] border-b border-gray-800/60 overflow-hidden">
-                <Image src={project.image} alt={project.title} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-cover transition-transform duration-500 group-hover:scale-[1.02]" />
+              <CardLink href={href} className="block relative aspect-video bg-[#161b22] border-b border-gray-800/60 overflow-hidden">
+                <Image src={project.image} alt={project.title} fill sizes="(min-width: 768px) 50vw, 100vw" className="object-contain" />
               </CardLink>
 
-              <div className="flex flex-col flex-1 p-5 md:p-6">
+              <div className="flex flex-col flex-1 p-4 md:p-5">
                 <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <CardLink href={href}>
                     <h3 className="text-lg font-semibold text-gray-100 hover:text-teal-400 transition-colors">{project.title}</h3>
@@ -90,10 +90,10 @@ export default function Projects() {
                 </div>
                 <p className="text-xs text-gray-500 mt-1">{language === 'en' ? project.context_en : project.context_id}</p>
 
-                <p className="text-gray-400 text-sm leading-relaxed mt-4">{language === 'en' ? project.desc_en : project.desc_id}</p>
+                <p className="text-gray-400 text-sm leading-relaxed mt-3">{language === 'en' ? project.desc_en : project.desc_id}</p>
 
                 {/* Contribution */}
-                <div className="mt-4 border-l-2 border-teal-500/40 pl-3">
+                <div className="mt-3 border-l-2 border-teal-500/40 pl-3">
                   <p className="text-[11px] font-semibold text-gray-500 uppercase tracking-wider mb-1">{t('projects.contribution')}</p>
                   <p className="text-gray-300 text-sm leading-relaxed">{language === 'en' ? project.contribution_en : project.contribution_id}</p>
                 </div>
@@ -106,7 +106,7 @@ export default function Projects() {
                 )}
 
                 {/* Topics / Tech Badges */}
-                <div className="flex flex-wrap gap-1.5 mt-5">
+                <div className="flex flex-wrap gap-1.5 mt-4">
                   {project.tech.map((tech) => (
                     <span key={tech} className="px-2.5 py-0.5 bg-teal-500/10 text-teal-300 text-xs font-medium rounded-full border border-teal-500/20">
                       {tech}
@@ -116,7 +116,7 @@ export default function Projects() {
 
                 {/* Links */}
                 {href && (
-                  <div className="mt-auto pt-5 flex flex-wrap gap-2">
+                  <div className="mt-auto pt-4 flex flex-wrap gap-2">
                     {project.app_store && (
                       <a
                         href={project.app_store}
