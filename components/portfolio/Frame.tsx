@@ -49,7 +49,7 @@ export default function Frame({
       <aside>
         <a className="brand" href={"/" + lang}>
           <Portrait />
-          FAKHRI D.
+          FAKHRI DJAMARIS
         </a>
         <nav>
           <a href={home + "#overview"}>{id ? "Pembuka" : "Overview"}</a>

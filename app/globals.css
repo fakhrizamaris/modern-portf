@@ -106,7 +106,7 @@ aside {
   font-size: 14px;
 }
 .brand {
-  letter-spacing: 0.1em;
+  letter-spacing: 0.02em;
   padding: 0 0 28px;
   border-bottom: 1px solid var(--line);
 }
