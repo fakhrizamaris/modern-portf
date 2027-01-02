@@ -1,0 +1,669 @@
+@font-face {
+  font-family: "Bricolage Grotesque";
+  src: url(/workspace/bricolage.woff2);
+  font-display: swap;
+  font-weight: 200 800;
+}
+@font-face {
+  font-family: "Hanken Grotesk";
+  src: url(/workspace/hanken.woff2);
+  font-display: swap;
+  font-weight: 100 900;
+}
+@font-face {
+  font-family: "DM Mono";
+  font-display: swap;
+  src: url(/workspace/dm.woff2);
+}
+aside {
+  height: 100svh !important;
+}
+section {
+  scroll-margin-top: 64px;
+}
+#track {
+  height: calc(var(--hero, 650px) + 155svh);
+}
+#overview {
+  position: sticky;
+  top: 64px;
+}
+#layout {
+  display: grid;
+  grid-template-columns: 39% 61%;
+  padding: 0 2.5%;
+  align-content: center;
+  min-height: clamp(550px, 80svh, 850px);
+  grid-template-rows: auto auto;
+}
+#identity {
+  align-self: end;
+}
+#identity h1 {
+  font-size: clamp(44px, 4.2vw, 78px);
+  line-height: 1.04;
+  letter-spacing: -0.055em;
+}
+#intro {
+  align-self: start;
+  margin-top: 28px;
+  display: grid;
+  gap: 24px;
+}
+#stage {
+  grid-column: 2;
+  grid-row: 1/3;
+  position: relative;
+  align-self: center;
+  aspect-ratio: 1.18;
+  min-width: 0;
+}
+#poster,
+#desk {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  object-fit: contain;
+  touch-action: pan-y;
+}
+#hint {
+  position: absolute;
+  background: #10231ffa;
+  color: white;
+  padding: 6px 13px;
+  border-radius: 6px;
+  pointer-events: none;
+  transform: translate(-50%, -120%);
+}
+#objects {
+  display: flex;
+  gap: 18px;
+  position: absolute;
+  bottom: 0;
+  justify-content: center;
+  width: 100%;
+  font-size: 14px;
+  color: #bdc9ca;
+}
+#objects a,
+#focusPanel :is(button, a) {
+  min-height: 44px;
+  font-weight: 600;
+}
+#objects a:hover,
+#objects a.active,
+#focusPanel :is(button, a):hover {
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+#focusPanel {
+  grid-row: 1/3;
+  grid-column: 1;
+  align-self: center;
+  padding: 22px 24px;
+  position: relative;
+  z-index: 3;
+  animation: enter 0.35s ease-out;
+}
+#focusPanel.ml strong {
+  display: block;
+  color: #a4fad9;
+  font-size: 22px;
+  margin-top: 16px;
+  line-height: 1.2;
+}
+#info h2 {
+  font: 700 clamp(30px, 3vw, 52px)/1.06 "Bricolage Grotesque";
+  letter-spacing: -0.04em;
+  margin: 12px 0;
+}
+#info p {
+  font-size: 17px;
+  line-height: 1.5;
+}
+#info small {
+  display: block;
+  font: 13px "DM Mono";
+  margin-top: 14px;
+}
+#backDesk {
+  font-size: 14px;
+  opacity: 0.8;
+}
+#controls {
+  display: flex;
+  gap: 22px;
+  margin-top: 16px;
+}
+#caseLink {
+  color: #68e5ac;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@media (max-width: 1000px) {
+  #layout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 26px 16px;
+  }
+  #identity,
+  #intro,
+  #focusPanel {
+    width: 100%;
+    max-width: 620px;
+    align-self: center;
+  }
+  #stage {
+    width: min(100%, 560px);
+    aspect-ratio: 1.25;
+  }
+  #intro {
+    margin-top: 12px;
+    gap: 10px;
+  }
+  #objects {
+    gap: 12px;
+    font-size: 13px;
+    bottom: -10px;
+  }
+  #focusPanel {
+    margin-top: 16px;
+    padding: 12px 16px;
+  }
+  #intro a {
+    padding-inline: 12px;
+    font-size: 14px;
+  }
+  #identity h1 {
+    font-size: clamp(36px, 8vw, 48px);
+  }
+  #overview {
+    top: 64px;
+  }
+
+  #info p {
+    font-size: 15px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #track {
+    height: auto;
+  }
+  #focusPanel {
+    animation: none;
+  }
+}
+#objects {
+  bottom: -32px;
+}
+#stage {
+  margin-bottom: 32px;
+}
+#focusPanel.ml {
+  transform: perspective(1200px) rotateY(5deg);
+}
+#focusPanel.ml::after {
+  content: "";
+  position: absolute;
+  top: 48%;
+  left: 100%;
+  height: 1px;
+  width: 9vw;
+  background: linear-gradient(90deg, #147562, #28b99500);
+  pointer-events: none;
+}
+#info strong {
+  margin-bottom: 6px;
+}
+#info small {
+  letter-spacing: 0.015em;
+}
+@media (max-width: 1000px) {
+  #objects {
+    bottom: -20px;
+  }
+  #stage {
+    margin-bottom: 12px;
+  }
+  #focusPanel.ml {
+    transform: none;
+  }
+  #focusPanel.ml::after {
+    display: none;
+  }
+  #layout {
+    min-height: 0;
+  }
+  #objects a {
+    font-size: 13px;
+  }
+}
+@media (max-width: 370px) {
+  #objects {
+    gap: 9px;
+  }
+  #objects a {
+    font-size: 12px;
+  }
+}
+#objects {
+  position: static;
+  min-height: 44px;
+}
+#stage {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-bottom: 0;
+}
+#desk,
+#poster {
+  top: 0;
+  height: calc(100% - 44px);
+}
+#desk:focus:not(:focus-visible) {
+  outline: none;
+}
+@media (max-width: 375px) {
+  header [data-i18n="btn_cv"] {
+    font-size: 0;
+  }
+  header [data-i18n="btn_cv"]:after {
+    content: "CV";
+    font-size: 14px;
+  }
+  header > div > a {
+    padding-inline: 9px !important;
+  }
+  header > a {
+    font-size: 16px !important;
+  }
+}
+@media (max-width: 1000px) {
+  #stage {
+    aspect-ratio: 1.06;
+  }
+}
+#focusPanel.ml {
+  background:
+    linear-gradient(125deg, #abffde22, transparent 42%, #88ffbc0c),
+    rgba(9, 87, 63, 0.5);
+  color: #effff9;
+  border: 1px solid #8ceccc5c;
+  border-radius: 24px;
+  backdrop-filter: blur(18px) saturate(145%);
+  -webkit-backdrop-filter: blur(18px) saturate(145%);
+  box-shadow:
+    inset 1px 2px 2px #b5fff844,
+    inset -1px -2px 4px #007e5333,
+    0 25px 55px #07463922;
+}
+#focusPanel.ml strong,
+#focusPanel.ml #caseLink {
+  color: #92ffce;
+}
+#desk.mixing {
+  touch-action: none;
+  cursor: grab !important;
+}
+#desk.mixing:active {
+  cursor: grabbing !important;
+}
+#track {
+  overflow-anchor: none;
+}
+#overview {
+  min-height: min(850px, calc(100svh - 64px));
+  display: grid;
+  align-items: center;
+}
+#layout {
+  width: 100%;
+  min-width: 0;
+}
+#focusPanel:not(.ml) {
+  padding-inline: 0 24px;
+}
+#project-index {
+  display: grid;
+  grid-template-columns: minmax(220px, 35%) minmax(0, 1fr);
+  gap: 5%;
+  align-items: start;
+  padding-top: 32px;
+  overflow-anchor: none;
+}
+.project-choice {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-height: 66px;
+  border-bottom: 1px solid #30393e;
+  text-align: left;
+  font: 600 clamp(18px, 1.6vw, 26px)/1.15 "Bricolage Grotesque";
+  letter-spacing: -0.03em;
+  scroll-margin-top: 76px;
+  padding: 12px 0;
+}
+.project-choice:hover,
+.project-choice[aria-expanded="true"] {
+  color: #68e5ac;
+}
+.project-choice[aria-expanded="true"] {
+  border-color: currentColor;
+}
+.ordinal,
+#project-index small {
+  font: 13px "DM Mono";
+  color: #a1b1ba;
+  letter-spacing: 0;
+}
+.marker {
+  margin-left: auto;
+  flex: none;
+  width: 9px;
+  height: 9px;
+}
+[aria-expanded="true"] > .marker {
+  background: currentColor;
+  border-radius: 50%;
+}
+#project-content {
+  position: sticky;
+  top: 88px;
+}
+.project-image {
+  display: block;
+  width: 100%;
+  cursor: zoom-in;
+}
+.project-image img {
+  width: 100%;
+  height: clamp(210px, 39svh, 450px);
+  object-fit: contain;
+}
+#project-index h3 {
+  font: 700 clamp(28px, 2.6vw, 46px)/1.1 "Bricolage Grotesque";
+  letter-spacing: -0.04em;
+  margin: 22px 0 6px;
+}
+#project-index p {
+  margin-top: 12px;
+  line-height: 1.5;
+  font-size: 16px;
+  max-width: 68ch;
+}
+.project-actions {
+  display: flex;
+  gap: 20px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  font-weight: 650;
+}
+.project-actions a {
+  min-height: 44px;
+}
+.project-actions a:first-child {
+  color: #68e5ac;
+}
+.project-actions a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+#image-zoom {
+  margin: auto;
+  padding: 0;
+  max-width: 96vw;
+  max-height: 96dvh;
+  background: transparent;
+  color: white;
+}
+#image-zoom::backdrop {
+  background: #0b1016ed;
+}
+#image-zoom img {
+  width: 92vw;
+  height: calc(94dvh - 48px);
+  object-fit: contain;
+  cursor: zoom-out;
+}
+#image-zoom button {
+  display: block;
+  min-height: 44px;
+  margin-left: auto;
+  padding: 0 16px;
+}
+html:has(#image-zoom[open]) {
+  overflow: hidden;
+}
+@media (max-width: 1000px) {
+  #stage {
+    width: min(100%, 46svh);
+  }
+  #layout {
+    padding-block: 12px;
+  }
+  #focusPanel:not(.ml) {
+    padding: 0;
+  }
+  #backDesk {
+    min-height: 30px !important;
+  }
+  #controls,
+  #info small {
+    margin-top: 4px;
+  }
+  #info h2 {
+    margin: 6px 0;
+  }
+}
+@media (max-width: 900px) {
+  #project-index {
+    display: block;
+    padding-top: 4px;
+  }
+  #project-content {
+    display: none;
+  }
+  #project-names article {
+    padding: 18px 0;
+    border-bottom: 1px solid #38484d;
+  }
+  .project-choice {
+    min-height: 56px;
+    font-size: 21px;
+  }
+  .marker,
+  .project-choice[aria-expanded="true"] > .marker {
+    width: 16px;
+    height: 16px;
+    background: linear-gradient(currentColor, currentColor) center/100% 1.5px
+      no-repeat;
+    border-radius: 0;
+  }
+  .project-choice[aria-expanded="false"] > .marker {
+    background:
+      linear-gradient(currentColor, currentColor) center/100% 1.5px no-repeat,
+      linear-gradient(currentColor, currentColor) center/1.5px 100% no-repeat;
+  }
+  #project-index h3 {
+    display: none;
+  }
+  #project-index small {
+    display: block;
+    margin-top: 16px;
+  }
+  .project-image img {
+    height: auto;
+    max-height: 42svh;
+  }
+}
+@media (prefers-reduced-motion: reduce), (max-height: 550px) {
+  #track {
+    height: auto;
+  }
+  #overview {
+    position: relative;
+    top: 0;
+  }
+}
+@media (min-width: 1001px) {
+  .device-focus #identity {
+    display: none;
+  }
+}
+@media (max-width: 1000px) and (min-height: 551px) {
+  #layout {
+    align-self: start;
+    padding-top: clamp(14px, calc((100svh - 720px) * 0.4), 86px);
+  }
+  #stage {
+    width: min(100%, max(274px, calc(100svh - 453px)), 480px);
+  }
+  #focusPanel:not(.ml) {
+    margin-top: 6px;
+    padding: 0;
+  }
+  #focusPanel:not(.ml) #controls {
+    display: inline-flex;
+    margin-right: 14px;
+    gap: 12px;
+  }
+  #focusPanel:not(.ml) #caseLink {
+    display: inline-block;
+  }
+  #identity {
+    min-height: 84px;
+  }
+}
+@media (max-width: 1000px) and (max-height: 670px) {
+  .device-focus #identity {
+    display: none;
+  }
+  #stage {
+    width: min(95%, 320px);
+  }
+  #layout {
+    padding-block: 6px;
+  }
+}
+@media (max-height: 550px) {
+  #stage {
+    width: min(100%, 380px);
+  }
+}
+#overview:has(#focusPanel:not([hidden])) #desk {
+  mask-image:
+    linear-gradient(
+      90deg,
+      transparent,
+      #000 var(--edge, 6%) calc(100% - var(--edge, 6%)),
+      transparent
+    ),
+    linear-gradient(transparent, #000 6% 92%, transparent);
+  mask-composite: intersect;
+}
+@media (max-width: 1000px) and (min-height: 551px) and (max-height: 670px) {
+  #identity {
+    overflow: hidden;
+    min-height: 0;
+    height: var(--title-space, 84px);
+  }
+  #stage {
+    width: min(100%, 42svh);
+  }
+  #objects {
+    gap: 9px;
+  }
+  #objects a {
+    font-size: 12px;
+  }
+  #focusPanel:not(.ml) #controls {
+    gap: 9px;
+    margin-right: 8px;
+  }
+  #focusPanel:not(.ml) button {
+    font-size: 13px;
+  }
+  #focusPanel:not(.ml) #info p {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  #focusPanel:not(.ml) #info h2 {
+    font-size: 24px;
+  }
+}
+
+:root {
+  color-scheme: dark;
+  background: #0c0f12;
+}
+:focus-visible {
+  outline: 2px solid #68e5ac;
+  outline-offset: 3px;
+}
+input::placeholder,
+textarea::placeholder {
+  color: #909ca5 !important;
+}
+#overview {
+  background-color: #0c0f12;
+}
+#overview::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 47% 62% at 73% 44%,
+    #1a353a88,
+    transparent
+  );
+}
+#layout {
+  position: relative;
+}
+#objects a.active,
+#objects a:hover,
+#info small {
+  color: #68e5ac;
+}
+#info p {
+  color: #c6cfd5;
+}
+#focusPanel.ml p {
+  color: #def6ed;
+}
+#info h2 {
+  color: #f7fafa;
+}
+#case-modal > div,
+#cv-modal > div {
+  max-height: 92dvh;
+  overflow: auto;
+}
+#hint {
+  border: 1px solid #5fd1aa55;
+}
+@media (max-width: 1000px) {
+  #overview::before {
+    background: radial-gradient(
+      ellipse 72% 45% at 50% 38%,
+      #1a353a80,
+      transparent
+    );
+  }
+}
+
+#overview:not(.device-focus) #desk {
+  --edge: 8% !important;
+}
+html:has(#case-modal:not([hidden]), #cv-modal:not([hidden])) {
+  overflow: hidden;
+}

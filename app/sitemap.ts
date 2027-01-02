@@ -1,17 +1,9 @@
-import { MetadataRoute } from 'next';
-
+import type { MetadataRoute } from "next";
+import { languages, slugs } from "@/data/portfolio";
 export default function sitemap(): MetadataRoute.Sitemap {
-  const baseUrl = 'https://fakhridjamaris.my.id';
-
-  return [
-    {
-      url: baseUrl,
-      lastModified: new Date(),
-      changeFrequency: 'weekly',
-      priority: 1,
-    },
-    // Note: Fragment URLs (#projects, #skills) are not recommended in sitemaps
-    // Google treats them as the same page as the main URL
-    // If you add separate pages in the future (e.g., /projects, /blog), add them here
-  ];
+  return languages.flatMap((lang) =>
+    ["", "/projects", ...slugs.map((slug) => "/projects/" + slug)].map(
+      (path) => ({ url: "https://fakhridjamaris.my.id/" + lang + path }),
+    ),
+  );
 }

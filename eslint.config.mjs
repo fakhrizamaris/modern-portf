@@ -10,6 +10,9 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    "prototypes/**",
+    "3d-source/**",
+    "design_stitch/**",
     "build/**",
     "next-env.d.ts",
   ]),

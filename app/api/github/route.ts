@@ -80,7 +80,7 @@ export async function GET() {
     const today = new Date().toISOString().split('T')[0];
     
     // Flatten days
-    const days = weeks.flatMap((w: any) => w.contributionDays);
+    const days = weeks.flatMap((w: {contributionDays: {date:string;contributionCount:number}[]}) => w.contributionDays);
 
     // Calculate Longest Streak
     for (const day of days) {
@@ -115,8 +115,8 @@ export async function GET() {
     const languageMap: Record<string, { size: number; color: string }> = {};
     let totalSize = 0;
 
-    user?.repositories?.nodes?.forEach((repo: any) => {
-      repo.languages?.edges?.forEach((edge: any) => {
+    user?.repositories?.nodes?.forEach((repo: {languages?: {edges?: {size:number;node:{name:string;color:string}}[]}}) => {
+      repo.languages?.edges?.forEach((edge) => {
         const { size, node } = edge;
         if (languageMap[node.name]) {
           languageMap[node.name].size += size;

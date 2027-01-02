@@ -123,7 +123,7 @@ export default function GithubStats() {
       <div className="mb-4">
         <h4 className="text-[10px] text-gray-500 uppercase tracking-wider mb-3">Top Languages</h4>
       <div className="space-y-2">
-          {stats?.languages?.slice(0, 4).map((lang: any, idx: number) => (
+          {stats?.languages?.slice(0, 4).map((lang: {name:string;percentage:number;color:string}, idx: number) => (
             <div key={idx} className="flex items-center gap-2">
               <div className="w-2 h-2 rounded-full" style={{ backgroundColor: lang.color || '#6b7280' }}></div>
               <span className="text-xs text-gray-300 flex-1">{lang.name}</span>
@@ -141,9 +141,9 @@ export default function GithubStats() {
       <div>
         <h4 className="text-[10px] text-gray-500 uppercase tracking-wider mb-3">Recent Activity</h4>
         <div className="flex gap-[2px] overflow-x-auto pb-1">
-          {recentWeeks.map((week: any, wIdx: number) => (
+          {recentWeeks.map((week: {contributionDays:{date:string;contributionCount:number}[]}, wIdx: number) => (
             <div key={wIdx} className="flex flex-col gap-[2px]">
-              {week.contributionDays.map((day: any, dIdx: number) => {
+              {week.contributionDays.map((day, dIdx: number) => {
                 let intensity = 'bg-gray-800/50';
                 if (day.contributionCount > 0) intensity = 'bg-teal-900/50';
                 if (day.contributionCount > 2) intensity = 'bg-teal-700/60';

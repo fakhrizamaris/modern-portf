@@ -1,98 +1,98 @@
-import { NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
-
+import nodemailer from "nodemailer";
+import { isIP } from "node:net";
+import { validateContact } from "@/lib/contact";
+export const runtime = "nodejs";
+const recipient = "djamarisfakhri@gmail.com";
+const limit = 16384;
+const windowMs = 900000;
+const attempts = new Map<string, { count: number; until: number }>();
+function throttle(req: Request) {
+  // Only trust the platform-owned header on Vercel. Outside Vercel, use a
+  // process-wide circuit breaker and configure per-IP limits at the proxy.
+  const ip =
+    process.env.VERCEL === "1"
+      ? req.headers.get("x-vercel-forwarded-for")?.trim()
+      : "";
+  const key = ip && isIP(ip) ? ip : "shared";
+  const now = Date.now();
+  if (attempts.size >= 2048) {
+    for (const [source, item] of attempts)
+      if (now >= item.until) attempts.delete(source);
+    if (attempts.size >= 2048 && !attempts.has(key)) return 60;
+  }
+  let item = attempts.get(key);
+  if (!item || now >= item.until) {
+    item = { count: 0, until: now + windowMs };
+    attempts.set(key, item);
+  }
+  if (++item.count > (key === "shared" ? 25 : 5))
+    return Math.ceil((item.until - now) / 1000);
+  return 0;
+}
+function fail(status: number, code: string, retry = 0) {
+  return Response.json(
+    { success: false, code },
+    { status, headers: retry ? { "Retry-After": String(retry) } : {} },
+  );
+}
 export async function POST(req: Request) {
+  if (
+    req.headers.get("content-type")?.split(";")[0].trim().toLowerCase() !==
+    "application/json"
+  )
+    return fail(415, "format");
+  if (Number(req.headers.get("content-length")) > limit)
+    return fail(413, "size");
+  const reader = req.body?.getReader();
+  if (!reader) return fail(400, "invalid");
+  let input;
   try {
-    const { name, email, message } = await req.json();
-
-    // Validate input
-    if (!name || !email || !message) {
-      return NextResponse.json({ error: 'Name, email, and message are required' }, { status: 400 });
+    let raw = "",
+      bytes = 0;
+    const decoder = new TextDecoder("utf-8", { fatal: true });
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > limit) {
+        await reader.cancel();
+        return fail(413, "size");
+      }
+      raw += decoder.decode(value, { stream: true });
     }
-
-    // Create transporter
-    // For Gmail, you need to:
-    // 1. Enable 2FA on your Google account
-    // 2. Create an App Password: https://myaccount.google.com/apppasswords
-    // 3. Set GMAIL_USER and GMAIL_APP_PASSWORD in .env.local
-    const transporter = nodemailer.createTransport({
-      service: 'gmail',
-      auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_APP_PASSWORD,
-      },
+    input = JSON.parse(raw + decoder.decode());
+  } catch {
+    return fail(400, "invalid");
+  }
+  const error = validateContact(input);
+  if (error) return fail(400, error);
+  const user = process.env.GMAIL_USER,
+    pass = process.env.GMAIL_APP_PASSWORD;
+  if (!user || !pass) return fail(503, "unavailable");
+  const retry = throttle(req);
+  if (retry) return fail(429, "limit", retry);
+  const { name, email, message } = input;
+  const transport = nodemailer.createTransport({
+    service: "gmail",
+    auth: { user, pass },
+    connectionTimeout: 7000,
+    greetingTimeout: 5000,
+    socketTimeout: 12000,
+  });
+  try {
+    const result = await transport.sendMail({
+      from: user,
+      to: recipient,
+      replyTo: email.trim(),
+      subject: "Portfolio — " + name.trim(),
+      text: [name.trim(), email.trim(), "", message.trim()].join("\n"),
     });
-
-    // Email content
-    const mailOptions = {
-      from: process.env.GMAIL_USER,
-      to: 'djamarisfakhri@gmail.com', // Your email
-      replyTo: email,
-      subject: `[Portfolio] New message from ${name}`,
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #14b8a6; border-bottom: 2px solid #14b8a6; padding-bottom: 10px;">
-            📬 New Portfolio Message
-          </h2>
-          <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
-            <p><strong>From:</strong> ${name}</p>
-            <p><strong>Email:</strong> <a href="mailto:${email}">${email}</a></p>
-          </div>
-          <div style="background: #ffffff; padding: 20px; border: 1px solid #e5e7eb; border-radius: 8px;">
-            <h3 style="color: #374151; margin-top: 0;">Message:</h3>
-            <p style="color: #4b5563; line-height: 1.6;">${message.replace(/\n/g, '<br>')}</p>
-          </div>
-          <p style="color: #9ca3af; font-size: 12px; margin-top: 20px;">
-            This message was sent from your portfolio website contact form.
-          </p>
-        </div>
-      `,
-      text: `
-New Portfolio Message
-
-From: ${name}
-Email: ${email}
-
-Message:
-${message}
-
----
-This message was sent from your portfolio website contact form.
-      `,
-    };
-
-    // Send email
-    await transporter.sendMail(mailOptions);
-
-    // Also send confirmation to the sender
-    const confirmationMail = {
-      from: process.env.GMAIL_USER,
-      to: email,
-      subject: 'Thank you for reaching out! - Fakhri Djamaris',
-      html: `
-        <div style="font-family: Arial, sans-serif; max-width: 600px; margin: 0 auto;">
-          <h2 style="color: #14b8a6;">Hi ${name}! 👋</h2>
-          <p>Thank you for reaching out through my portfolio website.</p>
-          <p>I've received your message and will get back to you as soon as possible.</p>
-          <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0;">
-            <p style="margin: 0; color: #6b7280;">Your message:</p>
-            <p style="color: #374151;">"${message}"</p>
-          </div>
-          <p>Best regards,<br><strong>Fakhri Djamaris</strong></p>
-          <p style="color: #9ca3af; font-size: 12px; margin-top: 30px;">
-            ML Engineer • Data Scientist • Web Developer<br>
-            <a href="https://github.com/fakhrizamaris" style="color: #14b8a6;">GitHub</a> | 
-            <a href="https://linkedin.com/in/fakhri-djamaris" style="color: #14b8a6;">LinkedIn</a>
-          </p>
-        </div>
-      `,
-    };
-
-    await transporter.sendMail(confirmationMail);
-
-    return NextResponse.json({ success: true, message: 'Email sent successfully' });
-  } catch (error) {
-    console.error('Email error:', error);
-    return NextResponse.json({ error: 'Failed to send email. Please try again later.' }, { status: 500 });
+    if (!result.accepted.includes(recipient)) return fail(502, "rejected");
+    return Response.json({ success: true });
+  } catch (e) {
+    const code = (e as NodeJS.ErrnoException).code;
+    return code === "ETIMEDOUT" || code === "ESOCKET" || code === "ECONNECTION"
+      ? fail(504, "unknown")
+      : fail(502, "failed");
   }
 }
