@@ -1,6 +1,6 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { lightStudio } from "./studio.js";
 
 const get = (id) => document.getElementById(id);
 const stage = get("stage"),
@@ -69,8 +69,7 @@ let mode = "",
   index = 0,
   audio,
   refresh = () => {},
-  changeScreen = () => {},
-  stirStart = -10000;
+  changeScreen = () => {};
 const controls = [...document.querySelectorAll("#objects button")];
 function tone(hz, duration, volume, delay = 0) {
   const start = audio.currentTime + delay;
@@ -89,21 +88,12 @@ function play(coffee = false) {
   audio ??= new AudioContext();
   if (audio.state === "suspended") audio.resume();
   if (coffee) {
-    for (const delay of [0.22, 0.58, 0.94, 1.3, 1.66]) {
-      tone(1350 + Math.random() * 65, 0.19, 0.037, delay);
-      tone(2740, 0.12, 0.012, delay);
-      tone(340, 0.15, 0.022, delay);
-    }
+    tone(1350 + Math.random() * 50, 0.17, 0.032);
+    tone(2740, 0.1, 0.012);
   } else {
     tone(510, 0.075, 0.032);
     tone(805, 0.105, 0.014, 0.015);
   }
-}
-function stir() {
-  if (performance.now() - stirStart < 2100) return;
-  stirStart = performance.now();
-  play(true);
-  refresh();
 }
 function present() {
   const coffee = mode === "Cup";
@@ -112,8 +102,7 @@ function present() {
   panel.classList.toggle("ml", mode === "MLPrism");
   if (coffee) {
     get("info").innerHTML =
-      '<h2>Rehat sebentar</h2><button id="stir">Aduk kopi</button>';
-    get("stir").onclick = stir;
+      "<h2>Kopi</h2><p>Seret sendok di dalam cangkir atau gunakan tombol panah untuk mengaduk.</p>";
   } else {
     const list = groups[mode],
       slug = list[index];
@@ -133,29 +122,94 @@ function present() {
       (mode === "MLPrism"
         ? "<strong>" + metric + "</strong><p>" + context + "</p>"
         : "");
+    if (isDevice()) selected[mode] = index;
     get("caseLink").onclick = () => window.openCaseStudy(slug);
   }
   changeScreen();
   refresh();
 }
-function choose(key) {
-  if (key === "Cup" && mode === key) {
-    stir();
+const selected = { Laptop: 0, Phone: 0 };
+const isDevice = () => mode === "Laptop" || mode === "Phone";
+const track = get("track");
+const hero = get("overview");
+let progress = 0,
+  manualAt = 0,
+  scrollEnabled = false;
+function focusObject(key) {
+  if (key === mode) return;
+  mode = key;
+  index = selected[key] ?? 0;
+  get("hint").hidden = true;
+  canvas.classList.toggle("mixing", mode === "Cup");
+  panel.hidden = !key;
+  hero.classList.toggle("device-focus", isDevice());
+  get("identity").hidden = !!key && !isDevice();
+  get("intro").hidden = !!key;
+  canvas.style.cursor = key ? "pointer" : "";
+  for (const b of controls) {
+    const active = key === b.dataset.target;
+    b.classList.toggle("active", active);
+    b.setAttribute("aria-pressed", String(active));
+  }
+  if (mode) present();
+  refresh();
+}
+// Scroll is the only timeline. Device shortcuts seek to the same positions.
+function runway() {
+  return track.offsetHeight - hero.offsetHeight;
+}
+function start() {
+  return (
+    track.getBoundingClientRect().top +
+    scrollY -
+    parseFloat(getComputedStyle(hero).top)
+  );
+}
+const shortScreen = matchMedia(
+  "(max-width:1000px) and (min-height:551px) and (max-height:670px)",
+);
+function followScroll() {
+  const span = runway();
+  scrollEnabled = span > 0;
+  if (!scrollEnabled) {
+    progress = 0;
+    hero.style.removeProperty("--title-space");
+    refresh();
     return;
   }
-  mode = key;
-  index = 0;
-  get("hint").hidden = true;
-  panel.hidden = !key;
-  get("identity").hidden = get("intro").hidden = !!key;
-  controls.forEach((b) =>
-    b.classList.toggle("active", key === b.dataset.target),
+  const next = THREE.MathUtils.clamp((scrollY - start()) / span, 0, 1);
+  if (mode && !isDevice() && Math.abs(scrollY - manualAt) < 96) return;
+  if (shortScreen.matches)
+    hero.style.setProperty(
+      "--title-space",
+      84 * (1 - THREE.MathUtils.smoothstep(next, 0, 0.21)) + "px",
+    );
+  if (next === progress && (!mode || isDevice())) return;
+  progress = next;
+  // Separate thresholds prevent trackpad jitter from switching devices twice.
+  const phoneThreshold = mode === "Phone" ? 0.545 : 0.625;
+  focusObject(
+    progress < 0.21 ? "" : progress < phoneThreshold ? "Laptop" : "Phone",
   );
-  if (key) present();
-  else changeScreen();
-  if (key === "Cup") stir();
-  else play();
   refresh();
+}
+function choose(key) {
+  if (key === "Cup" || key === "MLPrism" || !scrollEnabled) {
+    manualAt = scrollY;
+    focusObject(key);
+  } else {
+    if (mode && !isDevice()) {
+      focusObject("");
+      progress = -1;
+    }
+    const stop = key === "Laptop" ? 0.45 : 0.9;
+    window.scrollTo({
+      top: key ? start() + runway() * stop : 0,
+      behavior: "instant",
+    });
+    followScroll();
+  }
+  if (key && key !== "Cup") play();
 }
 function cycle(step) {
   if (!mode || mode === "Cup") return;
@@ -173,9 +227,11 @@ window.addEventListener(
   (event) => {
     if (
       !mode ||
+      hero.getBoundingClientRect().bottom < 120 ||
       event.target.matches("input,textarea") ||
       !get("case-modal").hidden ||
-      !get("cv-modal").hidden
+      !get("cv-modal").hidden ||
+      document.querySelector("dialog[open]")
     )
       return;
     if (event.key === "Escape") choose("");
@@ -184,10 +240,13 @@ window.addEventListener(
   },
   true,
 );
-new ResizeObserver(() =>
-  get("track").style.setProperty("--hero", get("overview").offsetHeight + "px"),
-).observe(get("overview"));
-
+new ResizeObserver(() => {
+  track.style.setProperty("--hero", hero.offsetHeight + "px");
+  followScroll();
+}).observe(hero);
+addEventListener("scroll", followScroll, { passive: true });
+addEventListener("resize", followScroll);
+new ResizeObserver(followScroll).observe(track);
 async function setup() {
   const renderer = new THREE.WebGLRenderer({
     canvas,
@@ -200,61 +259,14 @@ async function setup() {
   const { scene: model } = await new GLTFLoader().loadAsync("desk.glb");
   scene.add(model);
   const node = (name) => model.getObjectByName(name);
-  const pmrem = new THREE.PMREMGenerator(renderer),
-    room = new RoomEnvironment();
-  scene.environment = pmrem.fromScene(room, 0.04, 0.1, 100, {
-    size: 128,
-  }).texture;
-  scene.environmentIntensity = 0.5;
-  room.dispose();
-  pmrem.dispose();
-  const key = new THREE.DirectionalLight(0xfffbf4, 1.6);
-  key.position.set(0.5, 0.9, 0.24);
-  scene.add(key, new THREE.HemisphereLight(0xf6fbff, 0xaac1ce, 0.54));
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFShadowMap;
-  key.castShadow = true;
-  Object.assign(key.shadow.camera, {
-    left: -0.51,
-    right: 0.51,
-    top: 0.5,
-    bottom: -0.5,
-    near: 0.1,
-    far: 2,
-  });
-  key.shadow.mapSize.set(1024, 1024);
-  key.shadow.bias = -0.00023;
-  key.shadow.normalBias = 0.00065;
-  key.shadow.radius = 3;
-  model.traverse((obj) => {
-    if (!obj.isMesh) return;
-    obj.castShadow = !obj.material.transparent;
-    obj.receiveShadow = true;
-    const material = obj.material;
-    if (material.map) material.map.anisotropy = 4;
-    if (obj.name.endsWith("Screen") || material.name === "Keyboard atlas") {
-      obj.material = new THREE.MeshBasicMaterial({ map: material.map });
-    }
-    if (
-      material.name === "Smoked emerald glass" ||
-      material.name === "Smoked backing"
-    ) {
-      material.transparent = true;
-      material.depthWrite = false;
-      material.side = THREE.FrontSide;
-      material.opacity = material.name === "Smoked backing" ? 0.62 : 0.16;
-      obj.castShadow = false;
-    }
-  });
-  renderer.shadowMap.autoUpdate = false;
-  renderer.shadowMap.needsUpdate = true;
+  lightStudio(renderer, scene, model);
   const floor = new THREE.Mesh(
     new THREE.PlaneGeometry(0.94, 0.57),
     new THREE.MeshBasicMaterial({
       map: contactShadow(),
       transparent: true,
       depthWrite: false,
-      opacity: 0.38,
+      opacity: 0.78,
     }),
   );
   floor.rotation.x = -Math.PI / 2;
@@ -262,72 +274,108 @@ async function setup() {
   scene.add(floor);
   const spoon = new THREE.Group(),
     metal = new THREE.MeshStandardMaterial({
-      color: 0xd6dde4,
+      color: 0xc6cad1,
       metalness: 0.94,
-      roughness: 0.24,
+      roughness: 0.16,
+      envMap: scene.environment,
+      envMapIntensity: 0.69,
     });
   const handle = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.0026, 0.0014, 0.108, 10),
+    new THREE.LatheGeometry(
+      [
+        [0.0014, 0],
+        [0.0016, 0.051],
+        [0.0036, 0.083],
+        [0.0034, 0.085],
+        [0.002, 0.087],
+        [0, 0.0875],
+      ].map((p) => new THREE.Vector2(...p)),
+      16,
+    ),
     metal,
   );
-  handle.position.y = 0.054;
-  handle.scale.z = 0.46;
+  handle.position.y = 0;
+  handle.scale.z = 0.38;
   const bowl = new THREE.Mesh(new THREE.SphereGeometry(0.009, 14, 8), metal);
   bowl.scale.set(1, 1.6, 0.27);
   spoon.add(handle, bowl);
   node("Cup").add(spoon);
   spoon.scale.setScalar(10);
-  const screens = { Laptop: node("LaptopScreen"), Phone: node("PhoneScreen") };
-  const originals = {
-    Laptop: screens.Laptop.material.map,
-    Phone: screens.Phone.material.map,
+  // Move the spoon only on direct input, in the plane of the liquid.
+  const cup = node("Cup"),
+    liquid = new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.0521);
+  const point = new THREE.Vector3();
+  let dragging = false,
+    lastClink = 0;
+  function mix(x, z) {
+    const radius = Math.hypot(x, z);
+    const scale = 0.218 / Math.max(0.218, radius);
+    x *= scale;
+    z *= scale;
+    spoon.position.set(x, 0.334, z);
+    spoon.rotation.set(z * 0.64, 0, -x * 0.64);
+    if (radius > 0.2 && performance.now() - lastClink > 230) {
+      play(true);
+      lastClink = performance.now();
+    }
+    refresh();
+  }
+  spoon.position.set(0.12, 0.334, 0);
+  spoon.rotation.z = -0.08;
+  canvas.onpointerdown = (e) => {
+    if (mode !== "Cup" || hit(e) !== "Cup") return;
+    canvas.setPointerCapture(e.pointerId);
+    dragging = true;
   };
-  let card,
-    revision = 0;
+  canvas.onlostpointercapture = () => (dragging = false);
+  canvas.onpointermove = (e) => {
+    if (!dragging || mode !== "Cup") return;
+    hit(e);
+    if (ray.ray.intersectPlane(liquid, point)) {
+      cup.worldToLocal(point);
+      mix(point.x, point.z);
+    }
+  };
+  addEventListener("keydown", (e) => {
+    if (
+      mode !== "Cup" ||
+      !e.key.startsWith("Arrow") ||
+      !get("cv-modal").hidden ||
+      !get("case-modal").hidden ||
+      e.target.matches("input,textarea")
+    )
+      return;
+    e.preventDefault();
+    const angle =
+      Math.atan2(spoon.position.z, spoon.position.x) +
+      (["ArrowLeft", "ArrowUp"].includes(e.key) ? -0.36 : 0.36);
+    mix(0.215 * Math.cos(angle), 0.215 * Math.sin(angle));
+  });
+  const screens = { Laptop: node("LaptopScreen"), Phone: node("PhoneScreen") };
+  // Retain the last project on each device, with at most one live map per display.
+  const pending = { Laptop: "", Phone: "" };
   changeScreen = () => {
-    const token = ++revision;
-    for (const name in screens) screens[name].material.map = originals[name];
-    card?.dispose();
-    card = null;
-    if (!screens[mode] || !index) return;
-    const image = new Image(),
-      device = mode;
-    const slug = groups[device][index];
+    if (!screens[mode]) return;
+    const device = mode;
+    const url = "screens/" + groups[mode][index] + ".webp";
+    if (pending[device] === url) return;
+    pending[device] = url;
+    const image = new Image();
     image.onload = () => {
-      if (token !== revision) return;
-      const surface = document.createElement("canvas"),
-        ctx = surface.getContext("2d");
-      const width = (surface.width = device === "Laptop" ? 1024 : 448),
-        height = (surface.height = device === "Laptop" ? 652 : 984);
-      ctx.fillStyle = "#eef3f2";
-      ctx.fillRect(0, 0, width, height);
-      const scale = Math.min(
-        width / image.width,
-        (height * 0.74) / image.height,
-      );
-      ctx.drawImage(
-        image,
-        (width - image.width * scale) / 2,
-        (height - image.height * scale) / 2,
-        image.width * scale,
-        image.height * scale,
-      );
-      ctx.fillStyle = "#103c30";
-      ctx.font = "bold 34px sans-serif";
-      ctx.textAlign = "center";
-      ctx.fillText(
-        projects[slug][0],
-        width / 2,
-        device === "Laptop" ? 58 : 174,
-        width * 0.89,
-      );
-      card = new THREE.CanvasTexture(surface);
+      if (pending[device] !== url) return;
+      const card = new THREE.Texture(image);
       card.flipY = false;
+      card.anisotropy = 4;
       card.colorSpace = THREE.SRGBColorSpace;
-      screens[device].material.map = card;
+      card.needsUpdate = true;
+      screens[device].material.emissiveMap.dispose();
+      screens[device].material.emissiveMap = card;
       refresh();
     };
-    image.src = slug + ".webp";
+    image.onerror = () => {
+      if (pending[device] === url) pending[device] = "";
+    };
+    image.src = url;
   };
   changeScreen();
   const ray = new THREE.Raycaster(),
@@ -345,6 +393,7 @@ async function setup() {
     return obj?.name;
   }
   canvas.onclick = (e) => {
+    if (mode === "Cup") return;
     const target = hit(e);
     if (target === mode && mode !== "Cup") cycle(1);
     else if (target || mode) choose(target || "");
@@ -354,28 +403,20 @@ async function setup() {
     frame = 0,
     visible = true,
     prior = 0;
-  const hero = get("overview");
-  const progressOfScroll = () =>
-    THREE.MathUtils.clamp(
-      (64 - get("track").getBoundingClientRect().top) / (innerHeight * 0.5),
-      0,
-      1,
-    );
-  let previousProgress = -1;
   hero.onpointermove = (e) => {
-    if (e.pointerType === "touch") return;
+    if (mode === "Cup" || e.pointerType === "touch") return;
     const rect = hero.getBoundingClientRect();
     x = (e.clientX - rect.left) / rect.width - 0.5;
     y = (e.clientY - rect.top) / rect.height - 0.5;
     const target = e.target === canvas ? hit(e) : null;
     canvas.style.cursor = target ? "pointer" : "default";
-    if (reduce.matches) return;
+    if (reduce.matches || isDevice()) return;
     const hint = get("hint");
     hint.hidden = !target || !!mode;
     if (!hint.hidden) {
-      hint.textContent = controls.find(
-        (b) => b.dataset.target === target,
-      ).textContent;
+      hint.textContent = target === "Cup"
+        ? "Kopi"
+        : controls.find((b) => b.dataset.target === target).textContent;
       hint.style.left = e.offsetX + "px";
       hint.style.top = e.offsetY + "px";
     }
@@ -391,64 +432,89 @@ async function setup() {
     look = new THREE.Vector3();
   camera.position.set(-0.9, 0.8, 1.4);
   const poses = {
-    Laptop: [-0.26, 0.26, 0.595, -0.178, 0.122, -0.11],
-    Phone: [0.024, 0.19, 0.57, 0.066, 0.12, -0.035],
     MLPrism: [0.014, 0.264, 0.37, 0.251, 0.085, -0.043],
-    Cup: [0.028, 0.242, 0.405, 0.203, 0.073, 0.097],
+    Cup: [0.065, 0.309, 0.345, 0.203, 0.053, 0.097],
   };
+  // Frame the complete display and its bezel inside the original canvas.
+  const laptop = new THREE.Vector3(),
+    phone = new THREE.Vector3(),
+    normal = new THREE.Vector3();
+  screens.Laptop.getWorldPosition(laptop);
+  screens.Phone.getWorldPosition(phone);
+  normal.set(0, 1, 0).transformDirection(screens.Laptop.matrixWorld);
+  // Let the camera finish the short pan even if input stops mid-gesture.
+  let pan = 0,
+    panStart = 0,
+    panFrom = 0,
+    panTarget = 0;
+  function tourPose(now) {
+    const zoom = !scrollEnabled
+      ? Number(isDevice())
+      : THREE.MathUtils.smootherstep(progress, 0, 0.38);
+    const next = Number(mode === "Phone");
+    if (next !== panTarget) {
+      panFrom = pan;
+      panTarget = next;
+      panStart = now;
+    }
+    // A direct tap from the desk should travel straight to its destination.
+    const jump = reduce.matches || !zoom || camera.position.z > 0.94 || !prior;
+    const motion = jump
+      ? 1
+      : THREE.MathUtils.smootherstep(now - panStart, 0, 410);
+    pan = THREE.MathUtils.lerp(panFrom, panTarget, motion);
+    if (jump) panFrom = panTarget;
+    if (pan !== panTarget) refresh();
+    const slide = pan;
+    // Dim the neighbouring display to keep the selected screen prominent.
+    screens.Laptop.material.emissiveIntensity = 1 - 0.94 * slide * zoom;
+    const softness = (6 + slide * 24) * zoom;
+    canvas.style.setProperty("--edge", softness.toFixed(1) + "%");
+    const tan = Math.tan(THREE.MathUtils.degToRad(camera.fov * 0.5));
+    const lapFit = Math.max(0.329 / camera.aspect, 0.224) * 1.18;
+    const phoneFit = Math.max(0.099 / camera.aspect, 0.205) * 1.14;
+    const height = THREE.MathUtils.lerp(lapFit, phoneFit, slide);
+    const distance = (height + 0.117 * Math.sin(Math.PI * slide)) / (2 * tan);
+    const cx = THREE.MathUtils.lerp(laptop.x, phone.x, slide);
+    const cy = THREE.MathUtils.lerp(laptop.y, phone.y, slide);
+    const cz = THREE.MathUtils.lerp(laptop.z, phone.z, slide);
+    look.set(cx, cy, cz);
+    dest.copy(look).addScaledVector(normal, distance);
+    const drift = reduce.matches ? 0 : 1 - zoom;
+    dest.lerp(
+      homeEye.set(-0.895 + x * 0.45 * drift, 0.79 - y * 0.22 * drift, 1.27),
+      1 - zoom,
+    );
+    look.lerp(homeAim, 1 - zoom);
+    for (const screen of Object.values(screens))
+      screen.material.envMapIntensity = 0.24 - 0.21 * zoom;
+  }
+  const homeEye = new THREE.Vector3(),
+    homeAim = new THREE.Vector3(0, 0.04, 0);
   function draw(now) {
     frame = 0;
     if (!visible || document.hidden) return;
+    spoon.visible = mode === "Cup";
     const amount =
       reduce.matches || !prior
         ? 1
-        : 1 - Math.exp(-Math.min(now - prior, 32) / 110);
+        : 1 - Math.exp(-Math.min(now - prior, 32) / 84);
     prior = now;
-    const progress = reduce.matches ? 0 : progressOfScroll();
-    if (mode) {
+    if (mode && !isDevice()) {
+      screens.Laptop.material.emissiveIntensity = 1;
       dest.fromArray(poses[mode]);
       look.fromArray(poses[mode], 3);
-    } else {
-      look
-        .set(0, 0.04, 0)
-        .lerp(new THREE.Vector3(0.025, 0.093, -0.035), progress);
-      dest
-        .set(-0.895, 0.79, 1.27)
-        .lerp(new THREE.Vector3(-0.24, 0.35, 0.78), progress);
-    }
-    if (!reduce.matches) {
-      dest.x += x * (mode ? 0.07 : 0.45);
-      dest.y -= y * (mode ? 0.05 : 0.22);
-    }
+      if (!reduce.matches && mode !== "Cup") {
+        dest.x += x * 0.07;
+        dest.y -= y * 0.05;
+      }
+    } else tourPose(now);
     camera.position.lerp(dest, amount);
     focus.lerp(look, amount);
     camera.lookAt(focus);
-    const t = Math.max(0, (now - stirStart) / 1000);
-    spoon.visible = mode === "Cup" && t < 2.1 && !reduce.matches;
-    if (spoon.visible) {
-      const phase = reduce.matches
-        ? 0
-        : Math.max(0, Math.min(1, (t - 0.22) / 1.44)) * Math.PI * 8;
-      const lift = reduce.matches
-        ? 0
-        : Math.max(0, 1 - t / 0.22, Math.min(1, (t - 1.7) / 0.35));
-      spoon.position.set(
-        0.16 * Math.cos(phase) + 0.37 * lift,
-        0.29 + lift * 0.56,
-        0.16 * Math.sin(phase),
-      );
-      spoon.rotation.set(
-        0.12 * Math.sin(phase),
-        0,
-        -0.15 * Math.cos(phase) - 0.23 * lift,
-      );
-    }
     renderer.render(scene, camera);
     get("poster").hidden = true;
-    if (
-      camera.position.distanceTo(dest) + focus.distanceTo(look) > 0.00016 ||
-      (spoon.visible && t < 2.1 && !reduce.matches)
-    )
+    if (camera.position.distanceTo(dest) + focus.distanceTo(look) > 0.00016)
       refresh();
     else prior = now - 16;
   }
@@ -462,29 +528,22 @@ async function setup() {
     camera.aspect = width / height;
     camera.fov = (26 * 1.18) / camera.aspect;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
+    renderer.setPixelRatio(
+      Math.min(devicePixelRatio, 1.5, Math.sqrt(2100000 / (width * height))),
+    );
     renderer.setSize(width, height, false);
     refresh();
   }
-  new ResizeObserver(resize).observe(stage);
+  new ResizeObserver(resize).observe(canvas);
   new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     refresh();
   }).observe(stage);
-  addEventListener(
-    "scroll",
-    () => {
-      const progress = progressOfScroll();
-      if (progress !== previousProgress && !mode && !reduce.matches) refresh();
-      previousProgress = progress;
-    },
-    { passive: true },
-  );
   document.addEventListener("visibilitychange", refresh);
   canvas.addEventListener("webglcontextlost", () => {
     get("poster").hidden = false;
   });
-  reduce.addEventListener("change", refresh);
+  reduce.addEventListener("change", followScroll);
   resize();
 }
 function contactShadow() {
@@ -493,7 +552,7 @@ function contactShadow() {
   surface.height = 320;
   const ctx = surface.getContext("2d");
   ctx.filter = "blur(11px)";
-  ctx.fillStyle = "#304759";
+  ctx.fillStyle = "#000000";
   ctx.fillRect(44, 36, 425, 250);
   return new THREE.CanvasTexture(surface);
 }

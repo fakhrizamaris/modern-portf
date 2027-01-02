@@ -1,5 +1,7 @@
 <!DOCTYPE html><html lang="id"><head>
   <meta charset="UTF-8">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0c0f12">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <link rel="icon" href="data:,"><title>Fakhri Djamaris — Software Developer</title>
 <link rel="stylesheet" href="base.css"><link rel="stylesheet" href="desk.css">  <style>
@@ -9,8 +11,8 @@
     }
     [hidden] { display: none !important; }
     .blueprint-grid-bg {
-      background-image: linear-gradient(to right, rgba(196, 199, 202, 0.28) 1px, transparent 1px),
-                        linear-gradient(to bottom, rgba(196, 199, 202, 0.28) 1px, transparent 1px);
+      background-image: linear-gradient(to right, rgba(193, 212, 222, 0.045) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(193, 212, 222, 0.045) 1px, transparent 1px);
       background-size: 32px 32px;
     }
     @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
@@ -88,7 +90,7 @@
  <div id="stage"><img id="poster" src="poster.webp" alt="Meja kerja Fakhri dengan laptop, ponsel, prisma dan kopi">
  <canvas id="desk" aria-label="Meja kerja interaktif"></canvas>
  <div id="hint" hidden></div>
- <div id="objects"><button data-target="Laptop">Web &amp; data</button><button data-target="Phone">iOS</button><button data-target="MLPrism">Machine learning</button><button data-target="Cup">Kopi</button></div></div>
+ <div id="objects"><button data-target="Laptop">Web &amp; data</button><button data-target="Phone">iOS</button><button data-target="MLPrism">Machine learning</button></div></div>
  <div id="intro">              <p class="font-body text-body-md lg:text-body-lg text-on-surface-variant max-w-[42ch]" data-i18n="hero_intro">
                 Saya mengembangkan aplikasi iOS dan web, serta melatih model machine learning yang dapat digunakan langsung di perangkat pengguna.
               </p>
@@ -224,260 +226,176 @@
             </div>
           </div>
 
-          <!-- Consistent Editorial 2-Column Gallery (Equal Weight Across All 10 Projects) -->
-          <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-gutter-xl pt-gutter-xl">
-
-            <!-- 01. FRUCH -->
-            <article data-cats="ios ml" class="project-card bg-surface-container border border-outline flex flex-col justify-between">
-              <div>
-                <div class="h-[200px] bg-black border-b border-outline overflow-hidden">
-                  <img loading="lazy" src="fruch.webp" alt="Lima buah yang didukung Fruch: Mangga Indramayu, Alpukat Hass, dan Buah Naga pada permukaan inspeksi" class="w-full h-full object-cover">
+          <div id="project-index">
+            <div id="project-names" role="group" aria-label="Daftar proyek">
+              <button class="project-choice" data-cats="ios ml" aria-expanded="true" aria-controls="detail-fruch">
+                <span class="ordinal">01</span><span>Fruch</span><span aria-hidden="true" class="marker"></span>
+              </button>
+              <button class="project-choice" data-cats="ios" aria-expanded="false" aria-controls="detail-petner">
+                <span class="ordinal">02</span><span>Petner</span><span aria-hidden="true" class="marker"></span>
+              </button>
+              <button class="project-choice" data-cats="ml web" aria-expanded="false" aria-controls="detail-chessrecs">
+                <span class="ordinal">03</span><span>ChessRecs</span><span aria-hidden="true" class="marker"></span>
+              </button>
+              <button class="project-choice" data-cats="ios" aria-expanded="false" aria-controls="detail-nazeit">
+                <span class="ordinal">04</span><span>Nazeit</span><span aria-hidden="true" class="marker"></span>
+              </button>
+              <button class="project-choice" data-cats="ios ml" aria-expanded="false" aria-controls="detail-sprout">
+                <span class="ordinal">05</span><span>Sprout</span><span aria-hidden="true" class="marker"></span>
+              </button>
+              <button class="project-choice" data-cats="ios" aria-expanded="false" aria-controls="detail-stepup">
+                <span class="ordinal">06</span><span>Step Up</span><span aria-hidden="true" class="marker"></span>
+              </button>
+              <button class="project-choice" data-cats="ios uiux" aria-expanded="false" aria-controls="detail-redire">
+                <span class="ordinal">07</span><span>Redire</span><span aria-hidden="true" class="marker"></span>
+              </button>
+              <button class="project-choice" data-cats="web" aria-expanded="false" aria-controls="detail-vocintern">
+                <span class="ordinal">08</span><span>VocIntern</span><span aria-hidden="true" class="marker"></span>
+              </button>
+              <button class="project-choice" data-cats="ml web" aria-expanded="false" aria-controls="detail-hairmuse">
+                <span class="ordinal">09</span><span>HairMuse</span><span aria-hidden="true" class="marker"></span>
+              </button>
+              <button class="project-choice" data-cats="ml" aria-expanded="false" aria-controls="detail-tesla">
+                <span class="ordinal">10</span><span>Tesla Stock Prediction</span><span aria-hidden="true" class="marker"></span>
+              </button>
+            </div>
+            <div id="project-content">
+              <article id="detail-fruch" aria-label="Fruch">
+                <button class="project-image" aria-label="Perbesar tampilan Fruch">
+                  <img src="fruch.webp" loading="lazy" alt="Tampilan Fruch">
+                </button>
+                <h3>Fruch</h3>
+                <small>iOS · Core ML · YOLO</small>
+                <p>Fruch membantu pengguna mengenali jenis dan tingkat kematangan buah, serta menentukan buah yang sebaiknya dikonsumsi lebih dulu.</p>
+                <p><strong>Kontribusi:</strong> Saya memimpin pengembangan Fruch sebagai Project Manager dan AI/ML Engineer, serta melatih model computer vision yang kemudian diekspor ke Core ML.</p>
+                <div class="project-actions">
+                  <button onclick="openCaseStudy('fruch')">Baca studi kasus</button>
+                  <button onclick="discussProject('Fruch')">Bahas proyek ini</button>
                 </div>
-                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
-                  <div class="flex items-baseline justify-between gap-gutter-sm">
-                    <h3 class="font-headline text-headline-md text-on-surface">Fruch</h3>
-                    <span class="font-mono text-mono-xs text-on-surface-variant">iOS · Core ML · YOLO</span>
-                  </div>
-                  <p class="font-body text-body-md text-on-surface-variant">Fruch membantu pengguna mengenali jenis dan tingkat kematangan buah, serta menentukan buah yang sebaiknya dikonsumsi lebih dulu.</p>
-                  <p class="font-body text-body-md text-on-surface"><strong>Kontribusi:</strong> Saya memimpin pengembangan Fruch sebagai Project Manager dan AI/ML Engineer, serta melatih model computer vision yang kemudian diekspor ke Core ML.</p>
+              </article>
+              <article id="detail-petner" aria-label="Petner" hidden>
+                <button class="project-image" aria-label="Perbesar tampilan Petner">
+                  <img src="petner.webp" loading="lazy" alt="Tampilan Petner">
+                </button>
+                <h3>Petner</h3>
+                <small>iOS · ARKit · RealityKit</small>
+                <p>Mengubah pindaian LiDAR dunia nyata menjadi aset 3D hewan peliharaan di perangkat iOS.</p>
+                <p><strong>Kontribusi:</strong> Membangun proof of concept LiDAR menggunakan ARKit dan RealityKit dalam tim 5 orang hingga dikirim ke TestFlight.</p>
+                <div class="project-actions">
+                  <button onclick="openCaseStudy('petner')">Baca studi kasus</button>
+                  <button onclick="discussProject('Petner')">Bahas proyek ini</button>
                 </div>
-              </div>
-              <div class="px-gutter-lg py-gutter-md border-t border-outline flex items-center justify-between">
-                <button type="button" onclick="openCaseStudy(&#39;fruch&#39;)" class="min-h-[44px] font-label text-label-lg text-accent hover:underline">Baca studi kasus</button>
-                <button type="button" onclick="discussProject(&#39;Fruch&#39;)" class="min-h-[44px] font-label text-label-lg text-on-surface hover:text-accent">Bahas proyek ini →</button>
-              </div>
-            </article>
-
-            <!-- 02. PETNER -->
-            <article data-cats="ios" class="project-card bg-surface-container border border-outline flex flex-col justify-between">
-              <div>
-                <div class="h-[200px] bg-black border-b border-outline overflow-hidden">
-                  <img loading="lazy" src="petner.webp" alt="Rekonstruksi pindaian LiDAR 3D hewan peliharaan Petner" class="w-full h-full object-cover">
+              </article>
+              <article id="detail-chessrecs" aria-label="ChessRecs" hidden>
+                <button class="project-image" aria-label="Perbesar tampilan ChessRecs">
+                  <img src="screens/chessrecs.webp" loading="lazy" alt="Tampilan ChessRecs">
+                </button>
+                <h3>ChessRecs</h3>
+                <small>Python · FastAPI · Streamlit</small>
+                <p>Sistem rekomendasi pembukaan catur berbasis gaya bermain untuk Tugas Akhir USU.</p>
+                <p><strong>Kontribusi:</strong> Mengembangkan prototipe Streamlit dan microservice FastAPI di Google Cloud Run secara individu (demo langsung offline).</p>
+                <div class="project-actions">
+                  <button onclick="openCaseStudy('chessrecs')">Baca studi kasus</button>
+                  <button onclick="discussProject('ChessRecs')">Bahas proyek ini</button>
                 </div>
-                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
-                  <div class="flex items-baseline justify-between gap-gutter-sm">
-                    <h3 class="font-headline text-headline-md text-on-surface">Petner</h3>
-                    <span class="font-mono text-mono-xs text-on-surface-variant">iOS · ARKit · RealityKit</span>
-                  </div>
-                  <p class="font-body text-body-md text-on-surface-variant">Mengubah pindaian LiDAR dunia nyata menjadi aset 3D hewan peliharaan di perangkat iOS.</p>
-                  <p class="font-body text-body-md text-on-surface"><strong>Kontribusi:</strong> Membangun proof of concept LiDAR menggunakan ARKit dan RealityKit dalam tim 5 orang hingga dikirim ke TestFlight.</p>
+              </article>
+              <article id="detail-nazeit" aria-label="Nazeit" hidden>
+                <button class="project-image" aria-label="Perbesar tampilan Nazeit">
+                  <img src="nazeit.webp" loading="lazy" alt="Tampilan Nazeit">
+                </button>
+                <h3>Nazeit</h3>
+                <small>SwiftUI · Combine · MapKit</small>
+                <p>Aplikasi perencana adaptasi jetlag tiga fase yang menyusun jadwal tidur dari rute penerbangan.</p>
+                <p><strong>Kontribusi:</strong> Dibangun secara individu menggunakan SwiftUI, Combine, dan MapKit.</p>
+                <div class="project-actions">
+                  <button onclick="openCaseStudy('nazeit')">Baca studi kasus</button>
+                  <button onclick="discussProject('Nazeit')">Bahas proyek ini</button>
                 </div>
-              </div>
-              <div class="px-gutter-lg py-gutter-md border-t border-outline flex items-center justify-between">
-                <button type="button" onclick="openCaseStudy(&#39;petner&#39;)" class="min-h-[44px] font-label text-label-lg text-accent hover:underline">Baca studi kasus</button>
-                <button type="button" onclick="discussProject(&#39;Petner&#39;)" class="min-h-[44px] font-label text-label-lg text-on-surface hover:text-accent">Bahas proyek ini →</button>
-              </div>
-            </article>
-
-            <!-- 03. CHESSRECS -->
-            <article data-cats="ml web" class="project-card bg-surface-container border border-outline flex flex-col justify-between">
-              <div>
-                <div class="h-[200px] bg-surface border-b border-outline p-gutter-lg flex flex-col justify-center">
-                  <div class="font-mono text-mono-xs text-accent mb-gutter-sm">HYBRID FILTERING PIPELINE</div>
-                  <div class="grid grid-cols-3 gap-gutter-sm text-center font-mono text-mono-xs">
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Collaborative</div>
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Content-Based</div>
-                    <div class="border border-accent p-gutter-sm bg-accent-soft text-on-accent-soft">FastAPI</div>
-                  </div>
+              </article>
+              <article id="detail-sprout" aria-label="Sprout" hidden>
+                <button class="project-image" aria-label="Perbesar tampilan Sprout">
+                  <img src="sprout.webp" loading="lazy" alt="Tampilan Sprout">
+                </button>
+                <h3>Sprout</h3>
+                <small>IndoBERT · PyTorch · iOS</small>
+                <p>Aplikasi jurnal iOS yang menyarankan pilihan emosi berdasarkan analisis sentimen teks berbahasa Indonesia.</p>
+                <p><strong>Kontribusi:</strong> Melatih model IndoBERT pada dataset ulasan SmSA dengan skor 0,883 macro F1.</p>
+                <div class="project-actions">
+                  <button onclick="openCaseStudy('sprout')">Baca studi kasus</button>
+                  <button onclick="discussProject('Sprout')">Bahas proyek ini</button>
                 </div>
-                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
-                  <div class="flex items-baseline justify-between gap-gutter-sm">
-                    <h3 class="font-headline text-headline-md text-on-surface">ChessRecs</h3>
-                    <span class="font-mono text-mono-xs text-on-surface-variant">Python · FastAPI · Streamlit</span>
-                  </div>
-                  <p class="font-body text-body-md text-on-surface-variant">Sistem rekomendasi pembukaan catur berbasis gaya bermain untuk Tugas Akhir USU.</p>
-                  <p class="font-body text-body-md text-on-surface"><strong>Kontribusi:</strong> Mengembangkan prototipe Streamlit dan microservice FastAPI di Google Cloud Run secara individu (demo langsung offline).</p>
+              </article>
+              <article id="detail-stepup" aria-label="Step Up" hidden>
+                <button class="project-image" aria-label="Perbesar tampilan Step Up">
+                  <img src="stepup.webp" loading="lazy" alt="Tampilan Step Up">
+                </button>
+                <h3>Step Up</h3>
+                <small>SwiftUI · Firebase Firestore</small>
+                <p>Pelacak olahraga mikro dengan sinkronisasi timer, streak, dan papan peringkat.</p>
+                <p><strong>Kontribusi:</strong> Mengembangkan sistem autentikasi dan profil pengguna dalam tim 5 orang.</p>
+                <div class="project-actions">
+                  <button onclick="openCaseStudy('stepup')">Baca studi kasus</button>
+                  <button onclick="discussProject('Step Up')">Bahas proyek ini</button>
                 </div>
-              </div>
-              <div class="px-gutter-lg py-gutter-md border-t border-outline flex items-center justify-between">
-                <button type="button" onclick="openCaseStudy(&#39;chessrecs&#39;)" class="min-h-[44px] font-label text-label-lg text-accent hover:underline">Baca studi kasus</button>
-                <button type="button" onclick="discussProject(&#39;ChessRecs&#39;)" class="min-h-[44px] font-label text-label-lg text-on-surface hover:text-accent">Bahas proyek ini →</button>
-              </div>
-            </article>
-
-            <!-- 04. NAZEIT -->
-            <article data-cats="ios" class="project-card bg-surface-container border border-outline flex flex-col justify-between">
-              <div>
-                <div class="h-[200px] bg-surface border-b border-outline p-gutter-lg flex flex-col justify-center">
-                  <div class="font-mono text-mono-xs text-accent mb-gutter-sm">3-PHASE JETLAG ENGINE</div>
-                  <div class="grid grid-cols-3 gap-gutter-sm text-center font-mono text-mono-xs">
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Pre-flight</div>
-                    <div class="border border-accent p-gutter-sm bg-accent-soft text-on-accent-soft">In-flight</div>
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Recovery</div>
-                  </div>
+              </article>
+              <article id="detail-redire" aria-label="Redire" hidden>
+                <button class="project-image" aria-label="Perbesar tampilan Redire">
+                  <img src="redire.webp" loading="lazy" alt="Tampilan Redire">
+                </button>
+                <h3>Redire</h3>
+                <small>Sketch · FamilyControls · ActivityKit</small>
+                <p>Aplikasi iOS untuk membantu pekerja memulihkan fokus setelah jeda scrolling.</p>
+                <p><strong>Kontribusi:</strong> Riset pengguna, wawancara, serta iterasi desain UI/UX di Sketch dalam tim 10 orang.</p>
+                <div class="project-actions">
+                  <button onclick="openCaseStudy('redire')">Baca studi kasus</button>
+                  <button onclick="discussProject('Redire')">Bahas proyek ini</button>
                 </div>
-                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
-                  <div class="flex items-baseline justify-between gap-gutter-sm">
-                    <h3 class="font-headline text-headline-md text-on-surface">Nazeit</h3>
-                    <span class="font-mono text-mono-xs text-on-surface-variant">SwiftUI · Combine · MapKit</span>
-                  </div>
-                  <p class="font-body text-body-md text-on-surface-variant">Aplikasi perencana adaptasi jetlag tiga fase yang menyusun jadwal tidur dari rute penerbangan.</p>
-                  <p class="font-body text-body-md text-on-surface"><strong>Kontribusi:</strong> Dibangun secara individu menggunakan SwiftUI, Combine, dan MapKit.</p>
+              </article>
+              <article id="detail-vocintern" aria-label="VocIntern" hidden>
+                <button class="project-image" aria-label="Perbesar tampilan VocIntern">
+                  <img src="vocintern.webp" loading="lazy" alt="Tampilan VocIntern">
+                </button>
+                <h3>VocIntern</h3>
+                <small>PHP · Laravel · MySQL</small>
+                <p>Portal lowongan magang khusus untuk siswa pendidikan vokasi.</p>
+                <p><strong>Kontribusi:</strong> Mengelola backend Laravel, membangun halaman pembuka, serta dasbor admin.</p>
+                <div class="project-actions">
+                  <button onclick="openCaseStudy('vocintern')">Baca studi kasus</button>
+                  <button onclick="discussProject('VocIntern')">Bahas proyek ini</button>
                 </div>
-              </div>
-              <div class="px-gutter-lg py-gutter-md border-t border-outline flex items-center justify-between">
-                <button type="button" onclick="openCaseStudy(&#39;nazeit&#39;)" class="min-h-[44px] font-label text-label-lg text-accent hover:underline">Baca studi kasus</button>
-                <button type="button" onclick="discussProject(&#39;Nazeit&#39;)" class="min-h-[44px] font-label text-label-lg text-on-surface hover:text-accent">Bahas proyek ini →</button>
-              </div>
-            </article>
-
-            <!-- 05. SPROUT -->
-            <article data-cats="ios ml" class="project-card bg-surface-container border border-outline flex flex-col justify-between">
-              <div>
-                <div class="h-[200px] bg-surface border-b border-outline p-gutter-lg flex flex-col justify-center">
-                  <div class="font-mono text-mono-xs text-accent mb-gutter-sm">INDOBERT SENTIMENT PIPELINE</div>
-                  <div class="grid grid-cols-3 gap-gutter-sm text-center font-mono text-mono-xs">
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Teks ID</div>
-                    <div class="border border-accent p-gutter-sm bg-accent-soft text-on-accent-soft">IndoBERT</div>
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Saran Emosi</div>
-                  </div>
+              </article>
+              <article id="detail-hairmuse" aria-label="HairMuse" hidden>
+                <button class="project-image" aria-label="Perbesar tampilan HairMuse">
+                  <img src="screens/hairmuse.webp" loading="lazy" alt="Tampilan HairMuse">
+                </button>
+                <h3>HairMuse</h3>
+                <small>TensorFlow · Cloud Run</small>
+                <p>Aplikasi Android yang merekomendasikan gaya rambut sesuai bentuk wajah (Bangkit Academy).</p>
+                <p><strong>Kontribusi:</strong> Membangun model deteksi bentuk wajah dan menyiapkan API deployment di Google Cloud Run.</p>
+                <div class="project-actions">
+                  <button onclick="openCaseStudy('hairmuse')">Baca studi kasus</button>
+                  <button onclick="discussProject('HairMuse')">Bahas proyek ini</button>
                 </div>
-                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
-                  <div class="flex items-baseline justify-between gap-gutter-sm">
-                    <h3 class="font-headline text-headline-md text-on-surface">Sprout</h3>
-                    <span class="font-mono text-mono-xs text-on-surface-variant">IndoBERT · PyTorch · iOS</span>
-                  </div>
-                  <p class="font-body text-body-md text-on-surface-variant">Aplikasi jurnal iOS yang menyarankan pilihan emosi berdasarkan analisis sentimen teks berbahasa Indonesia.</p>
-                  <p class="font-body text-body-md text-on-surface"><strong>Kontribusi:</strong> Melatih model IndoBERT pada dataset ulasan SmSA dengan skor 0,883 macro F1.</p>
+              </article>
+              <article id="detail-tesla" aria-label="Tesla Stock Prediction" hidden>
+                <button class="project-image" aria-label="Perbesar tampilan Tesla Stock Prediction">
+                  <img src="screens/tesla.webp" loading="lazy" alt="Tampilan Tesla Stock Prediction">
+                </button>
+                <h3>Tesla Stock Prediction</h3>
+                <small>Python · Time Series</small>
+                <p>Sistem peramalan deret waktu harga saham untuk proyek kelompok Celerates MSIB.</p>
+                <p><strong>Kontribusi:</strong> Mengembangkan dan membandingkan beberapa model machine learning lalu mengimplementasikan model terbaik.</p>
+                <div class="project-actions">
+                  <button onclick="openCaseStudy('tesla')">Baca studi kasus</button>
+                  <button onclick="discussProject('Tesla Stock Prediction')">Bahas proyek ini</button>
                 </div>
-              </div>
-              <div class="px-gutter-lg py-gutter-md border-t border-outline flex items-center justify-between">
-                <button type="button" onclick="openCaseStudy(&#39;sprout&#39;)" class="min-h-[44px] font-label text-label-lg text-accent hover:underline">Baca studi kasus</button>
-                <button type="button" onclick="discussProject(&#39;Sprout&#39;)" class="min-h-[44px] font-label text-label-lg text-on-surface hover:text-accent">Bahas proyek ini →</button>
-              </div>
-            </article>
-
-            <!-- 06. STEP UP -->
-            <article data-cats="ios" class="project-card bg-surface-container border border-outline flex flex-col justify-between">
-              <div>
-                <div class="h-[200px] bg-surface border-b border-outline p-gutter-lg flex flex-col justify-center">
-                  <div class="font-mono text-mono-xs text-accent mb-gutter-sm">REALTIME WORKOUT SYNC</div>
-                  <div class="grid grid-cols-3 gap-gutter-sm text-center font-mono text-mono-xs">
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Auth &amp; Profil</div>
-                    <div class="border border-accent p-gutter-sm bg-accent-soft text-on-accent-soft">Firestore</div>
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Leaderboard</div>
-                  </div>
-                </div>
-                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
-                  <div class="flex items-baseline justify-between gap-gutter-sm">
-                    <h3 class="font-headline text-headline-md text-on-surface">Step Up</h3>
-                    <span class="font-mono text-mono-xs text-on-surface-variant">SwiftUI · Firebase Firestore</span>
-                  </div>
-                  <p class="font-body text-body-md text-on-surface-variant">Pelacak olahraga mikro dengan sinkronisasi timer, streak, dan papan peringkat.</p>
-                  <p class="font-body text-body-md text-on-surface"><strong>Kontribusi:</strong> Mengembangkan sistem autentikasi dan profil pengguna dalam tim 5 orang.</p>
-                </div>
-              </div>
-              <div class="px-gutter-lg py-gutter-md border-t border-outline flex items-center justify-between">
-                <button type="button" onclick="openCaseStudy(&#39;stepup&#39;)" class="min-h-[44px] font-label text-label-lg text-accent hover:underline">Baca studi kasus</button>
-                <button type="button" onclick="discussProject(&#39;Step Up&#39;)" class="min-h-[44px] font-label text-label-lg text-on-surface hover:text-accent">Bahas proyek ini →</button>
-              </div>
-            </article>
-
-            <!-- 07. REDIRE -->
-            <article data-cats="ios uiux" class="project-card bg-surface-container border border-outline flex flex-col justify-between">
-              <div>
-                <div class="h-[200px] bg-surface border-b border-outline p-gutter-lg flex flex-col justify-center">
-                  <div class="font-mono text-mono-xs text-accent mb-gutter-sm">FOCUS RECOVERY FLOW</div>
-                  <div class="grid grid-cols-3 gap-gutter-sm text-center font-mono text-mono-xs">
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Riset Pengguna</div>
-                    <div class="border border-accent p-gutter-sm bg-accent-soft text-on-accent-soft">Sketch UI/UX</div>
-                    <div class="border border-outline p-gutter-sm bg-surface-container">ActivityKit</div>
-                  </div>
-                </div>
-                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
-                  <div class="flex items-baseline justify-between gap-gutter-sm">
-                    <h3 class="font-headline text-headline-md text-on-surface">Redire</h3>
-                    <span class="font-mono text-mono-xs text-on-surface-variant">Sketch · FamilyControls · ActivityKit</span>
-                  </div>
-                  <p class="font-body text-body-md text-on-surface-variant">Aplikasi iOS untuk membantu pekerja memulihkan fokus setelah jeda scrolling.</p>
-                  <p class="font-body text-body-md text-on-surface"><strong>Kontribusi:</strong> Riset pengguna, wawancara, serta iterasi desain UI/UX di Sketch dalam tim 10 orang.</p>
-                </div>
-              </div>
-              <div class="px-gutter-lg py-gutter-md border-t border-outline flex items-center justify-between">
-                <button type="button" onclick="openCaseStudy(&#39;redire&#39;)" class="min-h-[44px] font-label text-label-lg text-accent hover:underline">Baca studi kasus</button>
-                <button type="button" onclick="discussProject(&#39;Redire&#39;)" class="min-h-[44px] font-label text-label-lg text-on-surface hover:text-accent">Bahas proyek ini →</button>
-              </div>
-            </article>
-
-            <!-- 08. VOCINTERN -->
-            <article data-cats="web" class="project-card bg-surface-container border border-outline flex flex-col justify-between">
-              <div>
-                <div class="h-[200px] bg-surface border-b border-outline p-gutter-lg flex flex-col justify-center">
-                  <div class="font-mono text-mono-xs text-accent mb-gutter-sm">LARAVEL MVC ARCHITECTURE</div>
-                  <div class="grid grid-cols-3 gap-gutter-sm text-center font-mono text-mono-xs">
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Landing Page</div>
-                    <div class="border border-accent p-gutter-sm bg-accent-soft text-on-accent-soft">Laravel MVC</div>
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Admin Panel</div>
-                  </div>
-                </div>
-                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
-                  <div class="flex items-baseline justify-between gap-gutter-sm">
-                    <h3 class="font-headline text-headline-md text-on-surface">VocIntern</h3>
-                    <span class="font-mono text-mono-xs text-on-surface-variant">PHP · Laravel · MySQL</span>
-                  </div>
-                  <p class="font-body text-body-md text-on-surface-variant">Portal lowongan magang khusus untuk siswa pendidikan vokasi.</p>
-                  <p class="font-body text-body-md text-on-surface"><strong>Kontribusi:</strong> Mengelola backend Laravel, membangun halaman pembuka, serta dasbor admin.</p>
-                </div>
-              </div>
-              <div class="px-gutter-lg py-gutter-md border-t border-outline flex items-center justify-between">
-                <button type="button" onclick="openCaseStudy(&#39;vocintern&#39;)" class="min-h-[44px] font-label text-label-lg text-accent hover:underline">Baca studi kasus</button>
-                <button type="button" onclick="discussProject(&#39;VocIntern&#39;)" class="min-h-[44px] font-label text-label-lg text-on-surface hover:text-accent">Bahas proyek ini →</button>
-              </div>
-            </article>
-
-            <!-- 09. HAIRMUSE -->
-            <article data-cats="ml web" class="project-card bg-surface-container border border-outline flex flex-col justify-between">
-              <div>
-                <div class="h-[200px] bg-surface border-b border-outline p-gutter-lg flex flex-col justify-center">
-                  <div class="font-mono text-mono-xs text-accent mb-gutter-sm">FACE SHAPE DETECTION API</div>
-                  <div class="grid grid-cols-3 gap-gutter-sm text-center font-mono text-mono-xs">
-                    <div class="border border-outline p-gutter-sm bg-surface-container">TensorFlow</div>
-                    <div class="border border-accent p-gutter-sm bg-accent-soft text-on-accent-soft">Cloud Run API</div>
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Rekomendasi</div>
-                  </div>
-                </div>
-                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
-                  <div class="flex items-baseline justify-between gap-gutter-sm">
-                    <h3 class="font-headline text-headline-md text-on-surface">HairMuse</h3>
-                    <span class="font-mono text-mono-xs text-on-surface-variant">TensorFlow · Cloud Run</span>
-                  </div>
-                  <p class="font-body text-body-md text-on-surface-variant">Aplikasi Android yang merekomendasikan gaya rambut sesuai bentuk wajah (Bangkit Academy).</p>
-                  <p class="font-body text-body-md text-on-surface"><strong>Kontribusi:</strong> Membangun model deteksi bentuk wajah dan menyiapkan API deployment di Google Cloud Run.</p>
-                </div>
-              </div>
-              <div class="px-gutter-lg py-gutter-md border-t border-outline flex items-center justify-between">
-                <button type="button" onclick="openCaseStudy(&#39;hairmuse&#39;)" class="min-h-[44px] font-label text-label-lg text-accent hover:underline">Baca studi kasus</button>
-                <button type="button" onclick="discussProject(&#39;HairMuse&#39;)" class="min-h-[44px] font-label text-label-lg text-on-surface hover:text-accent">Bahas proyek ini →</button>
-              </div>
-            </article>
-
-            <!-- 10. TESLA STOCK PREDICTION -->
-            <article data-cats="ml" class="project-card bg-surface-container border border-outline flex flex-col justify-between">
-              <div>
-                <div class="h-[200px] bg-surface border-b border-outline p-gutter-lg flex flex-col justify-center">
-                  <div class="font-mono text-mono-xs text-accent mb-gutter-sm">TIME SERIES FORECASTING</div>
-                  <div class="grid grid-cols-3 gap-gutter-sm text-center font-mono text-mono-xs">
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Data Historis</div>
-                    <div class="border border-accent p-gutter-sm bg-accent-soft text-on-accent-soft">Model Eval</div>
-                    <div class="border border-outline p-gutter-sm bg-surface-container">Prediksi</div>
-                  </div>
-                </div>
-                <div class="p-gutter-lg flex flex-col gap-gutter-sm">
-                  <div class="flex items-baseline justify-between gap-gutter-sm">
-                    <h3 class="font-headline text-headline-md text-on-surface">Tesla Stock Prediction</h3>
-                    <span class="font-mono text-mono-xs text-on-surface-variant">Python · Time Series</span>
-                  </div>
-                  <p class="font-body text-body-md text-on-surface-variant">Sistem peramalan deret waktu harga saham untuk proyek kelompok Celerates MSIB.</p>
-                  <p class="font-body text-body-md text-on-surface"><strong>Kontribusi:</strong> Mengembangkan dan membandingkan beberapa model machine learning lalu mengimplementasikan model terbaik.</p>
-                </div>
-              </div>
-              <div class="px-gutter-lg py-gutter-md border-t border-outline flex items-center justify-between">
-                <button type="button" onclick="openCaseStudy(&#39;tesla&#39;)" class="min-h-[44px] font-label text-label-lg text-accent hover:underline">Baca studi kasus</button>
-                <button type="button" onclick="discussProject(&#39;Tesla Stock Prediction&#39;)" class="min-h-[44px] font-label text-label-lg text-on-surface hover:text-accent">Bahas proyek ini →</button>
-              </div>
-            </article>
-
+              </article>
+            </div>
           </div>
+          <dialog id="image-zoom" aria-label="Pratinjau proyek">
+            <button autofocus>Tutup</button>
+            <img alt="">
+          </dialog>
         </section>
 
         <!-- EDUCATION & CERTIFICATIONS -->
@@ -592,7 +510,7 @@
   </div>
 
   <!-- CASE STUDY MODAL -->
-  <div id="case-modal" hidden class="fixed inset-0 z-50 bg-on-surface/70 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+  <div id="case-modal" hidden class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="cm-title">
     <div class="bg-surface-container border border-outline-strong max-w-[680px] w-full p-gutter-xl flex flex-col gap-gutter-md">
       <div class="flex items-start justify-between gap-gutter-md border-b border-outline pb-gutter-md">
         <div>
@@ -610,7 +528,7 @@
   </div>
 
   <!-- PUBLIC-FACING CV PREVIEW MODAL (no internal filenames) -->
-  <div id="cv-modal" hidden class="fixed inset-0 z-50 bg-on-surface/70 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="cv-title">
+  <div id="cv-modal" hidden class="fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-gutter-md" role="dialog" aria-modal="true" aria-labelledby="cv-title">
     <div class="bg-surface-container border border-outline-strong max-w-[720px] w-full p-gutter-xl flex flex-col gap-gutter-md">
       <div class="flex items-start justify-between gap-gutter-md border-b border-outline pb-gutter-md">
         <div>
@@ -714,11 +632,46 @@
           ? 'filter-btn min-h-[44px] px-gutter-md bg-primary text-on-primary rounded-full font-label text-label-lg'
           : 'filter-btn min-h-[44px] px-gutter-md bg-surface-container text-on-surface border border-outline-strong rounded-full font-label text-label-lg hover:bg-surface-variant';
       });
-      document.querySelectorAll('.project-card').forEach(card => {
-        const cats = card.getAttribute('data-cats').split(' ');
-        card.hidden = (cat !== 'all' && !cats.includes(cat));
-      });
+      const choices=document.querySelectorAll('.project-choice');
+      for(const choice of choices) choice.hidden=cat!=='all'&&!choice.dataset.cats.split(' ').includes(cat);
+      const first=document.querySelector('.project-choice:not([hidden])');
+      if(first) showProject(first);
     }
+
+    const projectNames=document.getElementById('project-names');
+    const projectContent=document.getElementById('project-content');
+    const compact=matchMedia('(max-width: 900px)');
+    const zoom=document.getElementById('image-zoom');
+    function showProject(current, userAction=false){
+      const wasOpen=current.getAttribute('aria-expanded')==='true';
+      for(const choice of projectNames.querySelectorAll('.project-choice')){
+        const active=choice===current&&!(compact.matches&&userAction&&wasOpen);
+        const detail=document.getElementById(choice.getAttribute('aria-controls'));
+        choice.setAttribute('aria-expanded',String(active));
+        detail.hidden=!active;
+        if(active&&compact.matches) choice.after(detail);
+        else if(detail.parentNode!==projectContent) projectContent.append(detail);
+      }
+      if(userAction&&current.getBoundingClientRect().top<68) current.scrollIntoView({block:'start',behavior:'instant'});
+    }
+    projectNames.addEventListener('click',event=>{
+      const choice=event.target.closest('.project-choice');
+      if(choice)showProject(choice,true);
+    });
+    function syncProjects(){
+      showProject(projectNames.querySelector('[aria-expanded="true"]')||projectNames.querySelector('.project-choice:not([hidden])'));
+    }
+    compact.addEventListener('change',syncProjects);
+    syncProjects();
+    document.getElementById('project-index').addEventListener('click',event=>{
+      const image=event.target.closest('.project-image')?.querySelector('img');
+      if(!image)return;
+      const full=zoom.querySelector('img');
+      full.src=image.src;
+      full.alt=image.alt;
+      zoom.showModal();
+    });
+    zoom.addEventListener('click',()=>zoom.close());
 
     const studies = {
       fruch: {
