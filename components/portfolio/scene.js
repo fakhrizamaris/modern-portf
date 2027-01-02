@@ -98,13 +98,14 @@ export async function mount(root, signal, items, lang) {
             : project.tech,
         );
       }
-      if (isDevice()) selected[mode] = index;
+      selected[mode] = index;
       get("caseLink").href = "/" + lang + "/projects/" + project.slug;
     }
     changeScreen();
     refresh();
   }
-  const selected = { Laptop: 0, Phone: 0 };
+  const selected = { Laptop: 0, Phone: 0, MLPrism: 0 };
+  const stops = { Laptop: 0.32, Phone: 0.59, MLPrism: 0.87 };
   const isDevice = () => mode === "Laptop" || mode === "Phone";
   const track = get("track");
   const hero = get("overview");
@@ -155,31 +156,33 @@ export async function mount(root, signal, items, lang) {
       return;
     }
     const next = THREE.MathUtils.clamp((scrollY - start()) / span, 0, 1);
-    if (mode && !isDevice() && Math.abs(scrollY - manualAt) < 96) return;
+    if (mode === "Cup" && Math.abs(scrollY - manualAt) < 96) return;
     if (shortScreen.matches)
       hero.style.setProperty(
         "--title-space",
-        84 * (1 - THREE.MathUtils.smoothstep(next, 0, 0.21)) + "px",
+        84 * (1 - THREE.MathUtils.smoothstep(next, 0, 0.15)) + "px",
       );
-    if (next === progress && (!mode || isDevice())) return;
+    if (next === progress && mode !== "Cup") return;
     progress = next;
-    // Separate thresholds prevent trackpad jitter from switching devices twice.
-    const phoneThreshold = mode === "Phone" ? 0.545 : 0.625;
-    focusObject(
-      progress < 0.21 ? "" : progress < phoneThreshold ? "Laptop" : "Phone",
-    );
+    // Wider exit thresholds keep small trackpad reversals on the current object.
+    const mlStart = mode === "MLPrism" ? 0.68 : 0.74;
+    const phoneStart = mode === "Phone" || mode === "MLPrism" ? 0.39 : 0.45;
+    if (progress >= mlStart) focusObject("MLPrism");
+    else if (progress >= phoneStart) focusObject("Phone");
+    else if (progress >= 0.15) focusObject("Laptop");
+    else focusObject("");
     refresh();
   }
   function choose(key) {
-    if (key === "Cup" || key === "MLPrism" || !scrollEnabled) {
+    if (key === "Cup" || !scrollEnabled) {
       manualAt = scrollY;
       focusObject(key);
     } else {
-      if (mode && !isDevice()) {
+      if (mode === "Cup") {
         focusObject("");
         progress = -1;
       }
-      const stop = key === "Laptop" ? 0.45 : 0.9;
+      const stop = stops[key] ?? 0;
       window.scrollTo({
         top: key ? start() + runway() * stop : 0,
         behavior: "instant",
@@ -466,7 +469,7 @@ export async function mount(root, signal, items, lang) {
     function tourPose(now) {
       const zoom = !scrollEnabled
         ? Number(isDevice())
-        : THREE.MathUtils.smootherstep(progress, 0, 0.38);
+        : THREE.MathUtils.smootherstep(progress, 0, 0.274);
       const next = Number(mode === "Phone");
       if (next !== panTarget) {
         panFrom = pan;

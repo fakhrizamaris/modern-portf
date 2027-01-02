@@ -1,5 +1,18 @@
+import Image from "next/image";
 import type { Lang } from "@/data/portfolio";
 import type { ReactNode } from "react";
+function Portrait() {
+  return (
+    <Image
+      className="portrait"
+      src="/images/hero-profile.webp"
+      alt="Fakhri Djamaris"
+      width={96}
+      height={96}
+      unoptimized
+    />
+  );
+}
 export function CV({ lang }: { lang: Lang }) {
   return (
     <a className="pill cv" target="_blank" rel="noopener" href="/cv">
@@ -35,6 +48,7 @@ export default function Frame({
     <div className="shell" lang={lang}>
       <aside>
         <a className="brand" href={"/" + lang}>
+          <Portrait />
           FAKHRI D.
         </a>
         <nav>
@@ -46,7 +60,10 @@ export default function Frame({
       <div className="content">
         <header>
           <a className="wordmark" href={"/" + lang}>
-            Fakhri <span>Djamaris</span>
+            <Portrait />
+            <span className="person-name">
+              Fakhri <span>Djamaris</span>
+            </span>
           </a>
           <div className="actions">
             <div className="langs">

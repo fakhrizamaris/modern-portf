@@ -53,10 +53,10 @@ export default async function Home({
       </section>
       <section className="block split" id="contact">
         <div>
-          <h2>{id ? "Mari terhubung" : "Get in touch"}</h2>
+          <h2>{id ? "Yuk, ngobrol!" : "Get in touch"}</h2>
           <p>
             {id
-              ? "Punya peluang kerja, ide proyek, atau pertanyaan tentang karya saya?"
+              ? "Lagi cari developer untuk tim kamu atau ingin tahu lebih banyak soal salah satu proyek saya? Kirim pesan di sini, ya."
               : "Have a role, a project idea or a question about my work?"}
           </p>
           <div className="actions">

@@ -171,7 +171,7 @@ export default function Contact({
           readOnly={busy}
           placeholder={
             id
-              ? "Ceritakan peluang kerja atau proyek yang ingin kamu bahas."
+              ? "Apa yang ingin kamu bahas?"
               : "Tell me about the role or project you have in mind."
           }
         />
